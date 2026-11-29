@@ -6,6 +6,8 @@ import dio.budgeting.domain.Transaction;
 import dio.budgeting.domain.TransactionRepository;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.stereotype.Service;
+import org.springframework.ai.tool.annotation.ToolParam;
+import dio.budgeting.domain.Category;
 
 @Service
 public class PersistTransactionUseCase {
@@ -15,11 +17,20 @@ public class PersistTransactionUseCase {
         this.transactionRepository = transactionRepository;
     }
 
-    @Tool(name = "persist-transaction", description = "Persiste uma nova transação financeira")
     public TransactionOutput execute(PersistTransactionInput input) {
         var transaction = transactionRepository.save(
                 new Transaction(input.description(), input.amount(), input.category()));
 
         return TransactionOutput.from(transaction);
     }
+
+    @Tool(name = "persist-transaction", description = "Persiste uma nova transação financeira")
+    public TransactionOutput persist(
+            @ToolParam(description = "Descrição do gasto") String description,
+            @ToolParam(description = "Valor do gasto em centavos") long amount,
+            @ToolParam(description = "Categoria da transação") Category category) {
+
+        return execute(new PersistTransactionInput(description, amount, category));
+    }
+
 }

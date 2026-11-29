@@ -21,4 +21,11 @@ public class ListTransactionsByCategoryUseCase {
     public List<TransactionOutput> execute(@ToolParam(description = "Categoria de uma transação") Category category) {
         return transactionRepository.findAllByCategory(category).stream().map(TransactionOutput::from).toList();
     }
+
+    public void testList() {
+        var transactions = execute(Category.GROCERIES);
+
+        transactions.forEach(System.out::println);
+    }
+
 }

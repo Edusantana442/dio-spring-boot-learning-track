@@ -35,3 +35,20 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Ambiente Python e modelos locais ###
+.venv-piper/
+tools/whisper/
+tools/piper/
+
+### Arquivos de áudio gerados ###
+*.wav
+*.mp3
+
+### Arquivos temporários ###
+*.tmp
+
+### Configurações e segredos ###
+.env
+.env.*
+!.env.example
