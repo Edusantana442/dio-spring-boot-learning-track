@@ -1,85 +1,199 @@
-# DIO Spring Boot - Final Project 05: Spring AI (budgeting)
+# API de Orçamento Financeiro com IA e Comandos de Voz
 
-## Introduction
+## Sobre o projeto
 
-This final module applies Spring AI in a budgeting API while preserving the same layered architecture used across the track.
+Este projeto faz parte do módulo final da formação Java e Spring Boot da DIO.
 
-The goal is to integrate AI capabilities without bypassing domain and use case boundaries.
+A aplicação é uma API de gerenciamento de transações financeiras que utiliza inteligência artificial local para interpretar comandos de texto e voz, registrar despesas e consultar transações por categoria.
 
-## Code Context
+A integração com IA é realizada localmente, utilizando Ollama, sem necessidade de contratar APIs pagas.
 
-The project processes voice commands to create and query financial transactions.
+## Funcionalidades
 
-Primary flow:
+- Cadastro e consulta de transações financeiras.
+- Processamento de comandos em linguagem natural.
+- Integração com ferramentas da aplicação por meio de Spring AI Tool Calling.
+- Transcrição de áudio para texto com Whisper.cpp.
+- Conversão de respostas em áudio com Piper.
+- Persistência dos dados em MySQL.
+- Processamento local de inteligência artificial.
 
-1. Client uploads an audio file.
-2. Audio is transcribed into text.
-3. The model selects an application tool/use case.
-4. The use case persists or queries transaction data.
-5. The final response is converted to audio.
+## Tecnologias utilizadas
 
-## Project Structure
+- Java 26
+- Spring Boot 4.0.5
+- Spring AI 2.0.0-M4
+- Gradle 9.4.1
+- Ollama com modelo Llama 3.2
+- Whisper.cpp para reconhecimento de voz
+- Piper para síntese de voz
+- Python 3.13
+- MySQL 9.6
+- Docker Compose
 
-- `src/main/java/dio/budgeting/domain`
-  - Domain model and repository contract.
-- `src/main/java/dio/budgeting/application`
-  - Use cases used by both REST and AI tool calling.
-- `src/main/java/dio/budgeting/infrastructure`
-  - HTTP adapters, JPA adapters, and integration glue.
+## Arquitetura
 
-## Module-Specific Topics
+O projeto mantém uma arquitetura em camadas, separando as responsabilidades:
 
-### Speech-to-text
+- `domain`: entidades, categorias e contratos do domínio.
+- `application`: casos de uso responsáveis pelas operações da aplicação.
+- `infrastructure`: controladores REST, persistência, integração com IA e processamento de áudio.
 
-- Uses `TranscriptionModel` for audio transcription.
-- Model settings are configured in `application.properties`.
+Os casos de uso são reutilizados tanto pelos endpoints REST quanto pelas ferramentas disponibilizadas ao modelo de IA.
 
-### Tool calling
+## Fluxo de processamento por voz
 
-- `ChatClient` registers use-case tools.
-- `@Tool` methods expose business capabilities to the model.
+1. O usuário envia um arquivo de áudio.
+2. O Whisper.cpp realiza a transcrição para texto.
+3. O Ollama interpreta a solicitação.
+4. O Spring AI disponibiliza ferramentas para executar os casos de uso.
+5. A aplicação registra ou consulta as transações no MySQL.
+6. O Piper transforma a resposta em áudio WAV.
 
-### Text-to-speech
+## Configuração do ambiente
 
-- `TextToSpeechModel` produces MP3 output from final text.
-- AI endpoint returns generated audio.
+### Pré-requisitos
 
-## Spring AI Documentation
+Antes de executar o projeto, é necessário ter:
 
-- Spring AI Reference: https://docs.spring.io/spring-ai/reference/index.html
-- ChatModel API: https://docs.spring.io/spring-ai/reference/api/chatmodel.html
-- ChatClient API: https://docs.spring.io/spring-ai/reference/api/chatclient.html
-- Tools API: https://docs.spring.io/spring-ai/reference/api/tools.html
-- Audio Transcriptions API: https://docs.spring.io/spring-ai/reference/api/audio/transcriptions.html
-- Audio Speech API: https://docs.spring.io/spring-ai/reference/api/audio/speech.html
+- Java 26 instalado.
+- Docker Desktop instalado e em execução.
+- Ollama instalado.
+- Modelo `llama3.2` disponível no Ollama.
+- Python instalado para executar o Piper.
+- Binário e modelo do Whisper.cpp.
+- Modelo de voz do Piper em português brasileiro.
 
-## Shared Architecture References
+### 1. Preparar o Ollama
 
-Common architecture concepts are documented in the root README:
+Com o Ollama instalado, baixe o modelo utilizado:
 
-- [DDD layers](../README.md#ddd-layered-architecture)
-- [Class vs record](../README.md#java-class-vs-java-record-in-domain-modeling)
-- [Strong typed identifiers](../README.md#strong-typed-identifiers)
-- [Repository pattern](../README.md#repository-pattern)
-- [Use cases and Clean Architecture](../README.md#use-cases-and-clean-architecture)
-- [Docker Compose support](../README.md#docker-compose-support-in-development)
-
-## How to Run
-
-Set your OpenAI API key:
-
-```bash
-export OPENAI_API_KEY="your_api_key_here"
+```powershell
+ollama pull llama3.2
 ```
 
-Run the application and tests:
+Verifique se o modelo está disponível:
 
-```bash
-./gradlew bootRun
-./gradlew test
+```powershell
+ollama list
 ```
 
-## Notes
+O serviço do Ollama precisa estar em execução para a aplicação utilizar o modelo.
 
-- Educational final project focused on AI plus architectural discipline.
-- External provider integration tests may require active credentials.
+### 2. Preparar os arquivos de áudio
+
+Os arquivos externos de reconhecimento e síntese de voz não são versionados no Git devido ao tamanho.
+
+O Whisper.cpp deve estar disponível nos seguintes caminhos:
+
+```text
+tools/whisper/whisper-cli.exe
+tools/whisper/ggml-base.bin
+```
+
+O Piper utiliza o ambiente Python local:
+
+```text
+.venv-piper/Scripts/python.exe
+```
+
+O modelo de voz deve estar disponível em:
+
+```text
+tools/piper/pt_BR-faber-medium.onnx
+tools/piper/pt_BR-faber-medium.onnx.json
+```
+
+É necessário obter os respectivos binários, modelos e arquivos de voz separadamente, seguindo as instruções dos projetos oficiais.
+
+### 3. Iniciar o banco de dados
+
+Na pasta `05-spring-ai`, execute:
+
+```powershell
+docker compose up -d
+```
+
+O banco MySQL será disponibilizado na porta `3307`.
+
+Configurações utilizadas no ambiente de desenvolvimento:
+
+- Banco: `transaction`
+- Usuário: `app`
+- Senha: `app`
+
+### 4. Executar a aplicação
+
+Ainda na pasta `05-spring-ai`, execute:
+
+```powershell
+.\gradlew.bat bootRun
+```
+
+A API será disponibilizada em:
+
+```text
+http://localhost:8080
+```
+
+### 5. Executar os testes
+
+```powershell
+.\gradlew.bat test
+```
+
+## Endpoints principais
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | `/transactions` | Cadastra uma transação |
+| GET | `/transactions/{category}` | Consulta transações por categoria |
+| POST | `/transactions/ai/chat` | Processa comandos com IA |
+| POST | `/transactions/ai/transcribe` | Transcreve áudio para texto |
+| POST | `/transactions/ai/voice` | Processa áudio e retorna texto |
+| POST | `/transactions/ai/voice/audio` | Processa áudio e retorna resposta em WAV |
+
+Os endpoints de áudio recebem arquivos por meio de requisições `multipart/form-data`, utilizando o campo `file`.
+
+Categorias disponíveis:
+
+- `GROCERIES`
+- `PHARMA`
+- `AUTO`
+
+## Exemplo de requisição de áudio
+
+No PowerShell, substitua o caminho pelo arquivo de áudio desejado:
+
+```powershell
+curl.exe -X POST "http://localhost:8080/transactions/ai/voice/audio" -F "file=@C:\caminho\para\audio.mp3" --output resposta.wav
+```
+
+A resposta será salva no arquivo `resposta.wav`.
+
+## Observações
+
+- A inteligência artificial é executada localmente por meio do Ollama.
+- Não é necessária uma chave de API da OpenAI.
+- O desempenho da transcrição depende do hardware disponível e do modelo utilizado.
+- Os binários e modelos de áudio são mantidos localmente e não fazem parte do repositório.
+
+## Documentação
+
+- [Spring AI](https://docs.spring.io/spring-ai/reference/index.html)
+- [Spring AI ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html)
+- [Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)
+- [Ollama](https://ollama.com/)
+- [Whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+- [Piper](https://github.com/OHF-Voice/piper1-gpl)
+
+## Referências de arquitetura
+
+Os conceitos gerais utilizados nesta formação estão documentados no README principal:
+
+- [DDD e arquitetura em camadas](../README.md#ddd-layered-architecture)
+- [Classes e Records](../README.md#java-class-vs-java-record-in-domain-modeling)
+- [Identificadores tipados](../README.md#strong-typed-identifiers)
+- [Repository Pattern](../README.md#repository-pattern)
+- [Casos de uso e Clean Architecture](../README.md#use-cases-and-clean-architecture)
+- [Docker Compose](../README.md#docker-compose-support-in-development)
