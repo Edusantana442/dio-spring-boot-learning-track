@@ -197,3 +197,13 @@ Os conceitos gerais utilizados nesta formação estão documentados no README pr
 - [Repository Pattern](../README.md#repository-pattern)
 - [Casos de uso e Clean Architecture](../README.md#use-cases-and-clean-architecture)
 - [Docker Compose](../README.md#docker-compose-support-in-development)
+
+## O que aprendi
+
+Durante o desenvolvimento deste projeto, pude aprofundar meus conhecimentos em Java e Spring Boot, especialmente na construção de APIs REST e na organização de aplicações em camadas.
+
+Também aprendi a integrar inteligência artificial utilizando Spring AI, implementar Tool Calling para executar operações reais da aplicação e trabalhar com persistência de dados utilizando MySQL.
+
+Como evolução do projeto, implementei uma solução de IA local com Ollama, além de recursos de transcrição e síntese de voz utilizando Whisper.cpp e Piper.
+
+Esse desafio contribuiu para meu aprendizado sobre integração entre diferentes tecnologias, resolução de problemas e desenvolvimento de aplicações mais completas.
